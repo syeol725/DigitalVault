@@ -1419,7 +1419,7 @@ class DigitalVaultApp:
         )
         ai_report = title == "AI 이상 접근 분석"
         # AI 분석 표는 이벤트 열을 조금 줄이고 판정 열을 조금 넓힙니다.
-        widths = [70, 310, 150, 210] if ai_report else [70, 270, 150, 180]
+        widths = [70, 295, 150, 225] if ai_report else [70, 270, 150, 180]
         for index, column in enumerate(columns):
             # 무결성 검사의 검사 대상(파일명)과 AI 분석의 발생 시각은 왼쪽 정렬합니다.
             # 그 외 모든 열은 헤더와 데이터를 중앙 정렬합니다.

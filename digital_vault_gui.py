@@ -220,7 +220,8 @@ class DigitalVaultApp:
             bg=c["surface"], fg=c["text"], insertbackground=c["text"],
             font=("Malgun Gothic", 11)
         )
-        entry.pack(fill="x", expand=True, padx=10)
+        # Entry 위젯 자체를 입력란의 정중앙에 배치해 마스킹 점과 커서의 높이를 맞춥니다.
+        entry.place(relx=0.5, rely=0.5, anchor="center", relwidth=1.0, width=-20)
         entry.bind("<Return>", lambda _e: self._authenticate())
 
         ttk.Button(
@@ -709,6 +710,20 @@ class DigitalVaultApp:
             card, text=title, bg=c["surface"], fg=c["muted"],
             font=("Malgun Gothic", 9)
         ).pack(anchor="w")
+        if title == "저장된 문서":
+            value_frame = tk.Frame(card, bg=c["surface"])
+            value_frame.pack(anchor="w", pady=(7, 0))
+            self.count_number_label = tk.Label(
+                value_frame, text=value[:-1], bg=c["surface"], fg=c["text"],
+                font=("Malgun Gothic", 21, "bold")
+            )
+            self.count_number_label.pack(side="left")
+            tk.Label(
+                value_frame, text="개", bg=c["surface"], fg=c["text"],
+                font=("Malgun Gothic", 19, "bold")
+            ).pack(side="left")
+            return self.count_number_label
+
         label = tk.Label(
             card, text=value, bg=c["surface"], fg=c["text"],
             font=("Malgun Gothic", 19, "bold")
@@ -732,7 +747,7 @@ class DigitalVaultApp:
             self.tree.insert("", "end", iid=file_id,
                              values=(info["name"], info["extension"].lstrip(".").upper(),
                                      self._format_size(size)))
-        self.count_label.configure(text=f"{len(self.vault.index)}개")
+        self.count_label.configure(text=str(len(self.vault.index)))
         self.size_label.configure(text=self._format_size(total))
 
     @staticmethod

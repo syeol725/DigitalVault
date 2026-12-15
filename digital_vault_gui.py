@@ -219,7 +219,7 @@ class DigitalVaultApp:
             font=("Malgun Gothic", 11)
         )
         # 입력란 크기는 유지하고, 입력 글자와 커서를 기존 위치에서 1px 아래로 이동합니다.
-        entry.pack(fill="both", expand=True, padx=10, ipady=7, pady=(0, 2))
+        entry.pack(fill="both", expand=True, padx=10, ipady=7, pady=(0, 4))
         entry.bind("<Return>", lambda _e: self._authenticate())
 
         ttk.Button(
@@ -731,7 +731,8 @@ class DigitalVaultApp:
             self.tree.insert("", "end", iid=file_id,
                              values=(info["name"], info["extension"].lstrip(".").upper(),
                                      self._format_size(size)))
-        self.count_label.configure(text=f"{len(self.vault.index)} files")
+        count = len(self.vault.index)
+        self.count_label.configure(text=f"{count} file" if count <= 1 else f"{count} files")
         self.size_label.configure(text=self._format_size(total))
 
     @staticmethod

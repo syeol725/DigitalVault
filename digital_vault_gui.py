@@ -209,19 +209,17 @@ class DigitalVaultApp:
         self.password_var = tk.StringVar()
         password_entry_box = tk.Frame(
             card, bg=c["surface"], highlightthickness=1,
-            highlightbackground=c["line"], highlightcolor=c["accent"],
-            height=48
+            highlightbackground=c["line"], highlightcolor=c["accent"]
         )
         password_entry_box.pack(fill="x", pady=(8, 18))
-        password_entry_box.pack_propagate(False)
         entry = tk.Entry(
             password_entry_box, textvariable=self.password_var, show="●",
             relief="flat", bd=0, highlightthickness=0,
             bg=c["surface"], fg=c["text"], insertbackground=c["text"],
             font=("Malgun Gothic", 11)
         )
-        # Entry 위젯 자체를 입력란의 정중앙에 배치해 마스킹 점과 커서의 높이를 맞춥니다.
-        entry.place(relx=0.5, rely=0.5, anchor="center", relwidth=1.0, width=-20)
+        # 기존 입력란 크기는 유지하고, 아래쪽 여백을 4px 더 주어 입력 글자만 2px 위로 이동합니다.
+        entry.pack(fill="both", expand=True, padx=10, ipady=7, pady=(0, 4))
         entry.bind("<Return>", lambda _e: self._authenticate())
 
         ttk.Button(
@@ -715,7 +713,7 @@ class DigitalVaultApp:
             value_frame.pack(anchor="w", pady=(7, 0))
             self.count_number_label = tk.Label(
                 value_frame, text=value[:-1], bg=c["surface"], fg=c["text"],
-                font=("Malgun Gothic", 21, "bold")
+                font=("Malgun Gothic", 19, "bold")
             )
             self.count_number_label.pack(side="left")
             tk.Label(

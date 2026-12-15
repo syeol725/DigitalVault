@@ -218,7 +218,8 @@ class DigitalVaultApp:
             bg=c["surface"], fg=c["text"], insertbackground=c["text"],
             font=("Malgun Gothic", 11)
         )
-        entry.pack(fill="both", expand=True, padx=10, ipady=9)
+        # 입력란 크기는 유지하고, 입력 글자와 커서를 기존 위치에서 1px 아래로 이동합니다.
+        entry.pack(fill="both", expand=True, padx=10, ipady=7, pady=(0, 4))
         entry.bind("<Return>", lambda _e: self._authenticate())
 
         ttk.Button(
@@ -250,8 +251,11 @@ class DigitalVaultApp:
     def _authenticate(self):
         folder_text = self.folder_var.get().strip()
         password = self.password_var.get()
-        if not folder_text or not password:
-            self._show_message("warning", "입력 확인", "금고 위치와 비밀번호를 입력하세요.", parent=self.root)
+        if not folder_text:
+            self._show_message("warning", "입력 확인", "금고 저장 위치를 입력하세요.", parent=self.root)
+            return
+        if not password.strip():
+            self._show_message("warning", "입력 확인", "비밀번호를 입력하세요.", parent=self.root)
             return
         try:
             vault = Vault(Path(folder_text).expanduser())
@@ -402,7 +406,7 @@ class DigitalVaultApp:
 
         stats = tk.Frame(content, bg=c["canvas"])
         stats.pack(fill="x", pady=(0, 22))
-        self.count_label = self._stat_card(stats, "저장된 문서", "0개")
+        self.count_label = self._stat_card(stats, "저장된 문서", "0 files")
         self.size_label = self._stat_card(stats, "암호화 용량", "0 B")
 
         toolbar = tk.Frame(content, bg=c["canvas"])
@@ -602,13 +606,25 @@ class DigitalVaultApp:
         actions.pack(side="bottom", fill="x", pady=(14, 0))
         ttk.Button(actions, text="취소", command=window.destroy).pack(side="right", padx=(8, 0))
 
+        value = tk.StringVar(value=initial or "")
+        validation = tk.Label(
+            card, text="", bg="#FFFFFF", fg="#C0392B",
+            font=("Malgun Gothic", 8), anchor="w"
+        )
+
         def submit():
+            if show and not value.get().strip():
+                validation.configure(
+                    text="비밀번호를 입력하세요." if "비밀번호" in prompt_text else "내용을 입력하세요."
+                )
+                validation.pack(side="bottom", anchor="w", pady=(6, 0))
+                entry.focus_set()
+                return
             result["value"] = value.get()
             window.destroy()
 
         ttk.Button(actions, text="확인", style="Accent.TButton", command=submit).pack(side="right")
 
-        value = tk.StringVar(value=initial or "")
         input_entry_box = tk.Frame(
             card, bg="#FFFFFF", highlightthickness=1,
             highlightbackground="#D8DEE8", highlightcolor="#315ECA"
@@ -715,7 +731,8 @@ class DigitalVaultApp:
             self.tree.insert("", "end", iid=file_id,
                              values=(info["name"], info["extension"].lstrip(".").upper(),
                                      self._format_size(size)))
-        self.count_label.configure(text=f"{len(self.vault.index)}개")
+        count = len(self.vault.index)
+        self.count_label.configure(text=f"{count} file" if count <= 1 else f"{count} files")
         self.size_label.configure(text=self._format_size(total))
 
     @staticmethod
@@ -1084,7 +1101,7 @@ class DigitalVaultApp:
         note.pack(side="bottom", anchor="w", pady=(12, 8))
 
         table_frame = tk.Frame(card, bg="#FFFFFF")
-        table_frame.pack(fill="both", expand=True)
+        table_frame.pack(fill="both", expand=True, padx=14)
         columns = ("name", "extension", "size", "state", "action")
         tree = ttk.Treeview(
             table_frame, columns=columns, show="headings",
@@ -1103,6 +1120,7 @@ class DigitalVaultApp:
                         stretch=(column == "name"))
         scroll = ttk.Scrollbar(table_frame, orient="vertical", command=tree.yview)
         tree.configure(yscrollcommand=scroll.set)
+        # 복원 미리보기 표의 배치는 기존 방식으로 유지합니다.
         tree.pack(side="left", fill="both", expand=True)
         scroll.pack(side="right", fill="y")
 

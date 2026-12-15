@@ -1345,15 +1345,39 @@ class DigitalVaultApp:
 
         metric_frame = tk.Frame(body, bg="#F5F7FB")
         metric_frame.pack(fill="x", pady=(0, 16))
+
+        # 카드 사이 간격은 8px로 고정하고, 바깥쪽 여백은 두지 않습니다.
+        # 무결성 검사처럼 3개 지표가 모두 주요 지표인 경우 같은 폭으로 배치합니다.
+        # AI 분석은 첫 두 지표를 같은 폭으로 두고 모델명 카드는 내용에 맞는 폭을 사용합니다.
+        ai_metrics = title == "AI 이상 접근 분석" and len(metrics) == 3
+        if ai_metrics:
+            metric_frame.grid_columnconfigure(0, weight=1, uniform="primary_metric")
+            metric_frame.grid_columnconfigure(1, weight=1, uniform="primary_metric")
+            metric_frame.grid_columnconfigure(2, weight=0)
+        else:
+            for index in range(len(metrics)):
+                metric_frame.grid_columnconfigure(index, weight=1, uniform="metric")
+
         for index, (label, value) in enumerate(metrics):
-            card = tk.Frame(metric_frame, bg="#FFFFFF", padx=15, pady=12,
-                            highlightthickness=1, highlightbackground="#E4E7EC")
-            card.pack(side="left", fill="both", expand=True,
-                      padx=(0 if index == 0 else 8, 0))
-            tk.Label(card, text=label, bg="#FFFFFF", fg="#667085",
-                     font=("Malgun Gothic", 8)).pack(anchor="w")
-            tk.Label(card, text=value, bg="#FFFFFF", fg="#202938",
-                     font=("Segoe UI", 17, "bold")).pack(anchor="w", pady=(4, 0))
+            cell = tk.Frame(metric_frame, bg="#F5F7FB")
+            cell.grid(
+                row=0, column=index, sticky="nsew",
+                padx=(0 if index == 0 else 4,
+                      0 if index == len(metrics) - 1 else 4),
+            )
+            card = tk.Frame(
+                cell, bg="#FFFFFF", padx=15, pady=12,
+                highlightthickness=1, highlightbackground="#E4E7EC",
+            )
+            card.pack(fill="both", expand=True)
+            tk.Label(
+                card, text=label, bg="#FFFFFF", fg="#667085",
+                font=("Malgun Gothic", 8),
+            ).pack(anchor="w")
+            tk.Label(
+                card, text=value, bg="#FFFFFF", fg="#202938",
+                font=("Segoe UI", 17, "bold"),
+            ).pack(anchor="w", pady=(4, 0))
 
         table_card = tk.Frame(body, bg="#FFFFFF", padx=10, pady=10)
         table_card.pack(fill="both", expand=True)

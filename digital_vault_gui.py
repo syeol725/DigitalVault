@@ -1004,13 +1004,17 @@ class DigitalVaultApp:
         try:
             records, errors, legacy = self.vault._decode_audit_log()
             rows = []
-            for number, record in enumerate(records, 1):
+            error_numbers = {number for number, _error in errors}
+            valid_records = iter(records)
+            for number in range(1, len(records) + len(errors) + 1):
+                if number in error_numbers:
+                    rows.append((str(number), "-", "읽기 또는 연결 검증 실패", "오류"))
+                    continue
+                record = next(valid_records)
                 rows.append((
                     str(number), record.get("time", ""),
                     self._event_label(record.get("event", "")), "정상"
                 ))
-            for number, error in errors:
-                rows.append((str(number), "-", "읽기 또는 연결 검증 실패", "오류"))
             if errors:
                 status = "확인 필요"
                 detail = f"보안 기록 {len(errors)}건에서 검증 오류가 발견되었습니다."

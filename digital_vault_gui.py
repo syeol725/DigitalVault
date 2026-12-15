@@ -1,6 +1,6 @@
 """DigitalVault desktop GUI (Tkinter)."""
 import contextlib
-from datetime import datetime
+from datetime import datetime, timezone
 import io
 import json
 import os
@@ -1063,7 +1063,8 @@ class DigitalVaultApp:
                 return
             report = analyze_security_events(records)
             rows = [
-                (item["time"], self._event_label(item["event"]),
+                (self._format_ai_event_time(item["time"]),
+                 self._event_label(item["event"]),
                  f'{item["score"]:.4f}', "이상 패턴 후보")
                 for item in report.get("anomalies", [])
             ]
@@ -1081,6 +1082,17 @@ class DigitalVaultApp:
             )
         except Exception as error:
             self._show_message("error", "AI 분석 실패", str(error), parent=self.root)
+
+    @staticmethod
+    def _format_ai_event_time(value):
+        """ISO 형식의 기록 시각을 사람이 읽기 쉬운 UTC 표기로 바꿉니다."""
+        try:
+            timestamp = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+            if timestamp.tzinfo is not None:
+                timestamp = timestamp.astimezone(timezone.utc)
+            return timestamp.strftime("%Y. %m. %d. %H:%M:%S")
+        except (TypeError, ValueError):
+            return str(value)
 
     def _export_security_log(self):
         destination = filedialog.asksaveasfilename(
@@ -1399,14 +1411,21 @@ class DigitalVaultApp:
             table_card, columns=columns, show="headings",
             style="Report.Treeview", height=visible_rows
         )
-        widths = [70, 270, 150, 180]
+        ai_report = title == "AI 이상 접근 분석"
+        widths = [70, 340, 150, 180] if ai_report else [70, 270, 150, 180]
         for index, column in enumerate(columns):
-            # 무결성 검사의 검사 대상(파일명)만 기존처럼 왼쪽 정렬합니다.
+            # 무결성 검사의 검사 대상(파일명)과 AI 분석의 발생 시각은 왼쪽 정렬합니다.
             # 그 외 모든 열은 헤더와 데이터를 중앙 정렬합니다.
-            alignment = "w" if title == "무결성 검사" and index == 1 else "center"
+            alignment = (
+                "w" if (title == "무결성 검사" and index == 1)
+                or (ai_report and index == 0) else "center"
+            )
             table.heading(column, text=column, anchor=alignment)
-            table.column(column, width=widths[index] if index < len(widths) else 150,
-                         minwidth=70, anchor=alignment, stretch=True)
+            table.column(
+                column, width=widths[index] if index < len(widths) else 150,
+                minwidth=220 if ai_report and index == 0 else 70,
+                anchor=alignment, stretch=True
+            )
         for row in rows:
             table.insert("", "end", values=row)
         table.tag_configure("error", foreground="#B42318")

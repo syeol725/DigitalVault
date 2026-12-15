@@ -718,7 +718,7 @@ class DigitalVaultApp:
             self.count_number_label.pack(side="left")
             tk.Label(
                 value_frame, text="개", bg=c["surface"], fg=c["text"],
-                font=("Malgun Gothic", 19, "bold")
+                font=("Malgun Gothic", 16, "bold")
             ).pack(side="left")
             return self.count_number_label
 
@@ -1133,10 +1133,9 @@ class DigitalVaultApp:
                         stretch=(column == "name"))
         scroll = ttk.Scrollbar(table_frame, orient="vertical", command=tree.yview)
         tree.configure(yscrollcommand=scroll.set)
-        # 메인 저장 문서 목록의 카드 내부 하단 여백(14px)과 동일하게 맞춥니다.
-        # 표 자체 높이를 줄여 마지막 행 아래의 내부 빈 공간이 과도해지지 않도록 합니다.
-        tree.pack(side="left", fill="both", expand=True, pady=(0, 14))
-        scroll.pack(side="right", fill="y", pady=(0, 14))
+        # 복원 미리보기 표의 배치는 기존 방식으로 유지합니다.
+        tree.pack(side="left", fill="both", expand=True)
+        scroll.pack(side="right", fill="y")
 
         for doc in preview["documents"]:
             collision = bool(doc["collision_id"])

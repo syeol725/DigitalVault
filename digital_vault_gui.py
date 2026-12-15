@@ -937,6 +937,7 @@ class DigitalVaultApp:
             ("마스터 키 재발급", self._rotate_key),
             ("복구 키 재발급", self._issue_recovery),
             ("보안 기록", self._show_log),
+            ("AI 이상 접근 분석", self._analyze_ai_security),
             ("보안 기록 CSV 내보내기", self._export_security_log),
         ])
 

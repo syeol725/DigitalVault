@@ -1365,25 +1365,32 @@ class DigitalVaultApp:
         # AI 분석은 앞의 두 카드를 같은 폭으로 두고 모델 카드는 처음 디자인처럼 넓게 확보합니다.
         ai_metrics = title == "AI 이상 접근 분석" and len(metrics) == 3
         if ai_metrics:
-            # 같은 uniform 그룹 안에서 첫 두 카드는 동일 폭, 마지막 카드는 1.35배 폭으로 배치합니다.
-            metric_frame.grid_columnconfigure(0, weight=100, uniform="ai_metric")
-            metric_frame.grid_columnconfigure(1, weight=100, uniform="ai_metric")
-            metric_frame.grid_columnconfigure(2, weight=135, uniform="ai_metric")
+            # 카드 자체의 너비를 100 : 100 : 135로 맞추고, 별도 열로 카드 사이 간격 8px를 확보합니다.
+            for column, weight in ((0, 100), (2, 100), (4, 135)):
+                metric_frame.grid_columnconfigure(
+                    column, weight=weight, uniform="ai_metric"
+                )
+            metric_frame.grid_columnconfigure(1, weight=0, minsize=8)
+            metric_frame.grid_columnconfigure(3, weight=0, minsize=8)
         else:
             for index in range(len(metrics)):
                 metric_frame.grid_columnconfigure(index, weight=1, uniform="metric")
 
         for index, (label, value) in enumerate(metrics):
-            cell = tk.Frame(metric_frame, bg="#F5F7FB")
-            cell.grid(
-                row=0, column=index, sticky="nsew",
-                padx=4,
-            )
-            card = tk.Frame(
-                cell, bg="#FFFFFF", padx=15, pady=12,
-                highlightthickness=1, highlightbackground="#E4E7EC",
-            )
-            card.pack(fill="both", expand=True)
+            if ai_metrics:
+                card = tk.Frame(
+                    metric_frame, bg="#FFFFFF", padx=15, pady=12,
+                    highlightthickness=1, highlightbackground="#E4E7EC",
+                )
+                card.grid(row=0, column=index * 2, sticky="nsew")
+            else:
+                cell = tk.Frame(metric_frame, bg="#F5F7FB")
+                cell.grid(row=0, column=index, sticky="nsew", padx=4)
+                card = tk.Frame(
+                    cell, bg="#FFFFFF", padx=15, pady=12,
+                    highlightthickness=1, highlightbackground="#E4E7EC",
+                )
+                card.pack(fill="both", expand=True)
             tk.Label(
                 card, text=label, bg="#FFFFFF", fg="#667085",
                 font=("Malgun Gothic", 8),

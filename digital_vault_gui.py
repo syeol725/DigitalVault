@@ -1368,7 +1368,7 @@ class DigitalVaultApp:
             # 카드 너비 비율은 분석 기록 : 이상 패턴 후보 : AI 분석 모델 = 1 : 1 : 1.4입니다.
             metric_frame.grid_columnconfigure(0, weight=10)
             metric_frame.grid_columnconfigure(1, weight=10)
-            metric_frame.grid_columnconfigure(2, weight=14)
+            metric_frame.grid_columnconfigure(2, weight=13)
         else:
             for index in range(len(metrics)):
                 metric_frame.grid_columnconfigure(index, weight=1, uniform="metric")
@@ -1413,7 +1413,7 @@ class DigitalVaultApp:
         )
         ai_report = title == "AI 이상 접근 분석"
         # AI 분석 표는 이벤트 열을 조금 줄이고 판정 열을 조금 넓힙니다.
-        widths = [70, 320, 150, 200] if ai_report else [70, 270, 150, 180]
+        widths = [70, 310, 150, 210] if ai_report else [70, 270, 150, 180]
         for index, column in enumerate(columns):
             # 무결성 검사의 검사 대상(파일명)과 AI 분석의 발생 시각은 왼쪽 정렬합니다.
             # 그 외 모든 열은 헤더와 데이터를 중앙 정렬합니다.

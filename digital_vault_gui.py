@@ -219,7 +219,7 @@ class DigitalVaultApp:
             font=("Malgun Gothic", 11)
         )
         # 입력란 크기는 유지하고, 입력 글자와 커서를 기존 위치에서 1px 아래로 이동합니다.
-        entry.pack(fill="both", expand=True, padx=10, ipady=7, pady=(1, 3))
+        entry.pack(fill="both", expand=True, padx=10, ipady=7, pady=(0, 2))
         entry.bind("<Return>", lambda _e: self._authenticate())
 
         ttk.Button(
@@ -708,26 +708,25 @@ class DigitalVaultApp:
             card, text=title, bg=c["surface"], fg=c["muted"],
             font=("Malgun Gothic", 9)
         ).pack(anchor="w")
-        if title == "저장된 문서":
-            value_frame = tk.Frame(card, bg=c["surface"])
-            value_frame.pack(anchor="w", pady=(7, 0))
-            self.count_number_label = tk.Label(
-                value_frame, text=value[:-1], bg=c["surface"], fg=c["text"],
-                font=("Malgun Gothic", 19, "bold")
-            )
-            self.count_number_label.pack(side="left")
-            tk.Label(
-                value_frame, text="개", bg=c["surface"], fg=c["text"],
-                font=("Malgun Gothic", 19, "bold")
-            ).pack(side="left")
-            return self.count_number_label
-
-        label = tk.Label(
-            card, text=value, bg=c["surface"], fg=c["text"],
-            font=("Malgun Gothic", 19, "bold")
+        value_frame = tk.Frame(card, bg=c["surface"])
+        value_frame.pack(anchor="w", pady=(7, 0))
+        number, unit = value.rsplit(" ", 1) if title == "암호화 용량" else (value[:-1], "개")
+        number_label = tk.Label(
+            value_frame, text=number, bg=c["surface"], fg=c["text"],
+            font=("Malgun Gothic", 21, "bold")
         )
-        label.pack(anchor="w", pady=(7, 0))
-        return label
+        number_label.pack(side="left")
+        unit_label = tk.Label(
+            value_frame, text=unit, bg=c["surface"], fg=c["text"],
+            font=("Malgun Gothic", 18, "bold")
+        )
+        unit_label.pack(side="left", pady=(3, 0))
+        if title == "저장된 문서":
+            self.count_number_label = number_label
+            return number_label
+        self.size_number_label = number_label
+        self.size_unit_label = unit_label
+        return number_label
 
     def _documents(self):
         return sorted(self.vault.index.items(), key=lambda item: item[1]["name"].casefold())
@@ -746,7 +745,9 @@ class DigitalVaultApp:
                              values=(info["name"], info["extension"].lstrip(".").upper(),
                                      self._format_size(size)))
         self.count_label.configure(text=str(len(self.vault.index)))
-        self.size_label.configure(text=self._format_size(total))
+        size_number, size_unit = self._format_size(total).rsplit(" ", 1)
+        self.size_number_label.configure(text=size_number)
+        self.size_unit_label.configure(text=size_unit)
 
     @staticmethod
     def _format_size(size):

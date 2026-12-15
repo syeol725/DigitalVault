@@ -406,8 +406,12 @@ class DigitalVaultApp:
 
         stats = tk.Frame(content, bg=c["canvas"])
         stats.pack(fill="x", pady=(0, 22))
-        self.count_label = self._stat_card(stats, "저장된 문서", "0 files")
-        self.size_label = self._stat_card(stats, "암호화 용량", "0 B")
+        self.count_label = self._stat_card(
+            stats, "저장된 문서", "0 files", padx=(0, 7)
+        )
+        self.size_label = self._stat_card(
+            stats, "암호화 용량", "0 B", padx=(7, 0)
+        )
 
         toolbar = tk.Frame(content, bg=c["canvas"])
         toolbar.pack(fill="x", pady=(0, 12))
@@ -697,13 +701,13 @@ class DigitalVaultApp:
         window.grab_set()
 
 
-    def _stat_card(self, parent, title, value):
+    def _stat_card(self, parent, title, value, padx=(0, 14)):
         c = self.colors
         card = tk.Frame(
             parent, bg=c["surface"], padx=20, pady=16,
             highlightthickness=1, highlightbackground=c["line"]
         )
-        card.pack(side="left", fill="x", expand=True, padx=(0, 14))
+        card.pack(side="left", fill="x", expand=True, padx=padx)
         tk.Label(
             card, text=title, bg=c["surface"], fg=c["muted"],
             font=("Malgun Gothic", 9)

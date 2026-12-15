@@ -1006,6 +1006,40 @@ class DigitalVaultApp:
             self.vault.show_security_log()
         self._text_window("보안 기록", output.getvalue())
 
+    def _analyze_ai_security(self):
+        """암호화된 보안 기록을 메모리에서 복호화해 로컬 AI로 분석합니다."""
+        try:
+            from ai_security import analyze_security_events
+            records, errors, _legacy = self.vault._decode_audit_log()
+            if errors:
+                self._show_message(
+                    "warning", "AI 분석 중단",
+                    "보안 기록 검증에 실패했습니다. 먼저 보안 기록을 확인하세요.",
+                    parent=self.root,
+                )
+                return
+            report = analyze_security_events(records)
+            lines = [
+                "DigitalVault AI Security Analysis",
+                "",
+                report["message"],
+                "",
+            ]
+            if report["status"] == "insufficient_data":
+                lines.append("※ 기록이 충분히 쌓인 뒤 다시 분석할 수 있습니다.")
+            else:
+                lines.append("분석된 기록: {}건".format(report["event_count"]))
+                lines.append("이상 패턴 후보: {}건".format(report["anomaly_count"]))
+                lines.append("")
+                for item in report["anomalies"][:20]:
+                    lines.append("{}  {}  (점수 {})".format(
+                        item["time"], item["event"], item["score"]
+                    ))
+                lines.extend(["", report["disclaimer"]])
+            self._text_window("AI 이상 접근 분석", "\\n".join(lines))
+        except Exception as error:
+            self._show_message("error", "AI 분석 실패", str(error), parent=self.root)
+
     def _export_security_log(self):
         destination = filedialog.asksaveasfilename(
             title="보안 기록 CSV 저장",

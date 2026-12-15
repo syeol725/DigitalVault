@@ -1322,10 +1322,10 @@ class DigitalVaultApp:
         window.configure(bg="#F5F7FB")
         window.transient(self.root)
         visible_rows = min(max(len(rows), 1), 15)
-        # 복원 기록 창처럼 실제 표시할 행 수에 맞춰 창 높이를 더 밀착시킵니다.
-        window_height = min(850, max(380, 270 + visible_rows * 31))
+        # 내용에 필요한 높이만 확보해 표 아래의 불필요한 빈 공간을 줄입니다.
+        window_height = min(850, max(350, 250 + visible_rows * 31))
         window.geometry(f"940x{window_height}")
-        window.minsize(720, 380)
+        window.minsize(720, 350)
 
         header = tk.Frame(window, bg="#FFFFFF", padx=24, pady=18)
         header.pack(fill="x")
@@ -1353,9 +1353,10 @@ class DigitalVaultApp:
         # AI 분석은 앞의 두 카드를 같은 폭으로 두고 모델 카드는 처음 디자인처럼 넓게 확보합니다.
         ai_metrics = title == "AI 이상 접근 분석" and len(metrics) == 3
         if ai_metrics:
-            metric_frame.grid_columnconfigure(0, weight=1, uniform="ai_primary")
-            metric_frame.grid_columnconfigure(1, weight=1, uniform="ai_primary")
-            metric_frame.grid_columnconfigure(2, weight=0, minsize=220)
+            # 앞의 두 카드는 같은 폭, AI 분석 모델 카드는 각각의 두 배 폭으로 배치합니다.
+            metric_frame.grid_columnconfigure(0, weight=1, minsize=150)
+            metric_frame.grid_columnconfigure(1, weight=1, minsize=150)
+            metric_frame.grid_columnconfigure(2, weight=2, minsize=360)
         else:
             for index in range(len(metrics)):
                 metric_frame.grid_columnconfigure(index, weight=1, uniform="metric")

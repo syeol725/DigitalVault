@@ -406,7 +406,7 @@ class DigitalVaultApp:
 
         stats = tk.Frame(content, bg=c["canvas"])
         stats.pack(fill="x", pady=(0, 22))
-        self.count_label = self._stat_card(stats, "저장된 문서", "0개")
+        self.count_label = self._stat_card(stats, "저장된 문서", "0 files")
         self.size_label = self._stat_card(stats, "암호화 용량", "0 B")
 
         toolbar = tk.Frame(content, bg=c["canvas"])
@@ -708,25 +708,12 @@ class DigitalVaultApp:
             card, text=title, bg=c["surface"], fg=c["muted"],
             font=("Malgun Gothic", 9)
         ).pack(anchor="w")
-        value_frame = tk.Frame(card, bg=c["surface"])
-        value_frame.pack(anchor="w", pady=(7, 0))
-        number, unit = value.rsplit(" ", 1) if title == "암호화 용량" else (value[:-1], "개")
-        number_label = tk.Label(
-            value_frame, text=number, bg=c["surface"], fg=c["text"],
-            font=("Malgun Gothic", 21, "bold")
+        label = tk.Label(
+            card, text=value, bg=c["surface"], fg=c["text"],
+            font=("Malgun Gothic", 19, "bold")
         )
-        number_label.pack(side="left")
-        unit_label = tk.Label(
-            value_frame, text=unit, bg=c["surface"], fg=c["text"],
-            font=("Malgun Gothic", 18, "bold")
-        )
-        unit_label.pack(side="left", pady=(3, 0))
-        if title == "저장된 문서":
-            self.count_number_label = number_label
-            return number_label
-        self.size_number_label = number_label
-        self.size_unit_label = unit_label
-        return number_label
+        label.pack(anchor="w", pady=(7, 0))
+        return label
 
     def _documents(self):
         return sorted(self.vault.index.items(), key=lambda item: item[1]["name"].casefold())
@@ -744,10 +731,8 @@ class DigitalVaultApp:
             self.tree.insert("", "end", iid=file_id,
                              values=(info["name"], info["extension"].lstrip(".").upper(),
                                      self._format_size(size)))
-        self.count_label.configure(text=str(len(self.vault.index)))
-        size_number, size_unit = self._format_size(total).rsplit(" ", 1)
-        self.size_number_label.configure(text=size_number)
-        self.size_unit_label.configure(text=size_unit)
+        self.count_label.configure(text=f"{len(self.vault.index)} files")
+        self.size_label.configure(text=self._format_size(total))
 
     @staticmethod
     def _format_size(size):

@@ -1321,7 +1321,10 @@ class DigitalVaultApp:
         window.title(title)
         window.configure(bg="#F5F7FB")
         window.transient(self.root)
-        window.geometry("940x620")
+        visible_rows = min(max(len(rows), 1), 15)
+        # 표의 실제 행 수에 맞춰 창 높이를 조정해 하단의 불필요한 빈 영역을 줄입니다.
+        window_height = min(850, max(460, 330 + visible_rows * 31))
+        window.geometry(f"940x{window_height}")
         window.minsize(720, 460)
 
         header = tk.Frame(window, bg="#FFFFFF", padx=24, pady=18)
@@ -1394,13 +1397,16 @@ class DigitalVaultApp:
                   foreground=[("selected", "#202938")])
         table = ttk.Treeview(
             table_card, columns=columns, show="headings",
-            style="Report.Treeview"
+            style="Report.Treeview", height=visible_rows
         )
         widths = [70, 270, 150, 180]
         for index, column in enumerate(columns):
-            table.heading(column, text=column)
+            # 무결성 검사의 검사 대상(파일명)만 기존처럼 왼쪽 정렬합니다.
+            # 그 외 모든 열은 헤더와 데이터를 중앙 정렬합니다.
+            alignment = "w" if title == "무결성 검사" and index == 1 else "center"
+            table.heading(column, text=column, anchor=alignment)
             table.column(column, width=widths[index] if index < len(widths) else 150,
-                         minwidth=70, anchor="w", stretch=True)
+                         minwidth=70, anchor=alignment, stretch=True)
         for row in rows:
             table.insert("", "end", values=row)
         table.tag_configure("error", foreground="#B42318")

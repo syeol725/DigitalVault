@@ -1036,7 +1036,7 @@ class DigitalVaultApp:
                         item["time"], item["event"], item["score"]
                     ))
                 lines.extend(["", report["disclaimer"]])
-            self._text_window("AI 이상 접근 분석", "\\n".join(lines))
+            self._text_window("AI 이상 접근 분석", "\n".join(lines))
         except Exception as error:
             self._show_message("error", "AI 분석 실패", str(error), parent=self.root)
 

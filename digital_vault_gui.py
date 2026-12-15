@@ -1353,10 +1353,10 @@ class DigitalVaultApp:
         # AI 분석은 앞의 두 카드를 같은 폭으로 두고 모델 카드는 처음 디자인처럼 넓게 확보합니다.
         ai_metrics = title == "AI 이상 접근 분석" and len(metrics) == 3
         if ai_metrics:
-            # 앞의 두 카드는 같은 폭, AI 분석 모델 카드는 각각의 두 배 폭으로 배치합니다.
-            metric_frame.grid_columnconfigure(0, weight=1, minsize=150)
-            metric_frame.grid_columnconfigure(1, weight=1, minsize=150)
-            metric_frame.grid_columnconfigure(2, weight=2, minsize=360)
+            # 카드 너비 비율은 분석 기록 : 이상 패턴 후보 : AI 분석 모델 = 1 : 1 : 1.7입니다.
+            metric_frame.grid_columnconfigure(0, weight=10)
+            metric_frame.grid_columnconfigure(1, weight=10)
+            metric_frame.grid_columnconfigure(2, weight=17)
         else:
             for index in range(len(metrics)):
                 metric_frame.grid_columnconfigure(index, weight=1, uniform="metric")

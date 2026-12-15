@@ -718,7 +718,7 @@ class DigitalVaultApp:
             self.count_number_label.pack(side="left")
             tk.Label(
                 value_frame, text="개", bg=c["surface"], fg=c["text"],
-                font=("Malgun Gothic", 16, "bold")
+                font=("Malgun Gothic", 19, "bold")
             ).pack(side="left")
             return self.count_number_label
 

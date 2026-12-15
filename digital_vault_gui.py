@@ -218,8 +218,8 @@ class DigitalVaultApp:
             bg=c["surface"], fg=c["text"], insertbackground=c["text"],
             font=("Malgun Gothic", 11)
         )
-        # 기존 입력란 크기는 유지하고, 아래쪽 여백을 4px 더 주어 입력 글자만 2px 위로 이동합니다.
-        entry.pack(fill="both", expand=True, padx=10, ipady=7, pady=(0, 4))
+        # 입력란 크기는 유지하고, 입력 글자와 커서를 기존 위치에서 1px 아래로 이동합니다.
+        entry.pack(fill="both", expand=True, padx=10, ipady=7, pady=(1, 3))
         entry.bind("<Return>", lambda _e: self._authenticate())
 
         ttk.Button(

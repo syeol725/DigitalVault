@@ -176,7 +176,7 @@ class DigitalVaultApp:
         fill = fill or self.colors["surface"]
         canvas = tk.Canvas(
             parent, bg=parent.cget("bg"), highlightthickness=0,
-            bd=0, relief="flat"
+            bd=0, relief="flat", height=116
         )
         inner = tk.Frame(canvas, bg=fill)
         window_id = canvas.create_window(

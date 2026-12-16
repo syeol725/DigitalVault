@@ -104,7 +104,7 @@ class DigitalVaultApp:
         style.map(
             "Treeview",
             background=[("selected", c["accent_soft"])],
-            foreground=[("selected", "#244DAA")]
+            foreground=[("selected", "#F2F6FC")]
         )
         style.configure(
             "TButton", font=("Malgun Gothic", 10), padding=(15, 11),
@@ -153,23 +153,28 @@ class DigitalVaultApp:
             foreground=[("active", "#FFFFFF"), ("pressed", "#FFFFFF")]
         )
 
-    def _fade_in(self):
-        """화면이 바뀔 때 짧은 페이드 인 효과를 적용합니다."""
+    def _fade_window_in(self, window):
+        """메인 화면과 팝업에 짧고 부드러운 페이드 인 효과를 적용합니다."""
         try:
-            self.root.attributes("-alpha", 0.0)
+            window.attributes("-alpha", 0.0)
         except tk.TclError:
             return
 
         def step(value=0.0):
-            value = min(1.0, value + 0.12)
             try:
-                self.root.attributes("-alpha", value)
+                if not window.winfo_exists():
+                    return
+                value = min(1.0, value + 0.14)
+                window.attributes("-alpha", value)
             except tk.TclError:
                 return
             if value < 1.0:
-                self.root.after(14, lambda: step(value))
+                window.after(14, lambda: step(value))
 
-        self.root.after(10, step)
+        window.after(10, step)
+
+    def _fade_in(self):
+        self._fade_window_in(self.root)
 
     def _rounded_panel(self, parent, fill=None, padding=14, radius=20):
         """캔버스 기반의 둥근 패널과 내부 콘텐츠 프레임을 만듭니다."""
@@ -518,6 +523,7 @@ class DigitalVaultApp:
 
     def _dialog_window(self, title, width=560, height=260):
         window = tk.Toplevel(self.root)
+        self._fade_window_in(window)
         window.title(title)
         window.configure(bg="#0B1220")
         window.transient(self.root)
@@ -714,6 +720,7 @@ class DigitalVaultApp:
     def _tool_dialog(self, title, actions):
         """도구 메뉴의 제목과 버튼 문구에 맞춰 창 크기를 조절합니다."""
         window = tk.Toplevel(self.root)
+        self._fade_window_in(window)
         window.title(title)
         window.configure(bg="#0B1220")
         window.transient(self.root)
@@ -1206,6 +1213,7 @@ class DigitalVaultApp:
 
     def _show_backup_preview(self, archive, password, preview):
         window = tk.Toplevel(self.root)
+        self._fade_window_in(window)
         window.title("백업 복원 미리보기")
         window.configure(bg="#0B1220")
         window.transient(self.root)
@@ -1393,6 +1401,7 @@ class DigitalVaultApp:
     def _report_window(self, title, status, description, metrics, columns, rows):
         """DigitalVault 스타일의 요약 카드와 정렬 가능한 표를 표시합니다."""
         window = tk.Toplevel(self.root)
+        self._fade_window_in(window)
         window.title(title)
         window.configure(bg="#0B1220")
         window.transient(self.root)
@@ -1537,6 +1546,7 @@ class DigitalVaultApp:
 
     def _text_window(self, title, text):
         window = tk.Toplevel(self.root)
+        self._fade_window_in(window)
         window.title(title)
         window.configure(bg="#0B1220")
         window.transient(self.root)

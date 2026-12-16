@@ -70,18 +70,18 @@ class DigitalVaultApp:
     def _style(self):
         """DigitalVault의 색상, 글꼴, 표와 버튼 규격을 한곳에서 관리합니다."""
         self.colors = {
-            "canvas": "#F3F5F9",
-            "surface": "#FFFFFF",
-            "surface_alt": "#F7F8FA",
-            "text": "#202938",
-            "muted": "#748094",
-            "line": "#E3E8EF",
-            "accent": "#315ECA",
-            "accent_hover": "#244DAA",
-            "accent_soft": "#EAF0FF",
-            "sidebar": "#202B3C",
-            "sidebar_text": "#D8E1EF",
-            "sidebar_muted": "#9EABC0",
+            "canvas": "#0B1220",
+            "surface": "#151F32",
+            "surface_alt": "#1C2940",
+            "text": "#F2F6FC",
+            "muted": "#9AAAC1",
+            "line": "#2A3A55",
+            "accent": "#4F8CFF",
+            "accent_hover": "#3477F5",
+            "accent_soft": "#203B67",
+            "sidebar": "#080F1C",
+            "sidebar_text": "#E1EAF8",
+            "sidebar_muted": "#8294AF",
         }
         style = ttk.Style(self.root)
         try:
@@ -91,15 +91,15 @@ class DigitalVaultApp:
 
         c = self.colors
         style.configure(
-            "Treeview", rowheight=40, font=("Malgun Gothic", 10),
+            "Treeview", rowheight=46, font=("Malgun Gothic", 10),
             background=c["surface"], fieldbackground=c["surface"],
             foreground=c["text"], borderwidth=0, relief="flat",
-            padding=(8, 4)
+            padding=(12, 6)
         )
         style.configure(
             "Treeview.Heading", font=("Malgun Gothic", 9, "bold"),
-            background=c["surface_alt"], foreground="#596579",
-            relief="flat", borderwidth=0, padding=(12, 11)
+            background=c["surface_alt"], foreground="#B8C8DE",
+            relief="flat", borderwidth=0, padding=(14, 13)
         )
         style.map(
             "Treeview",
@@ -107,18 +107,18 @@ class DigitalVaultApp:
             foreground=[("selected", "#244DAA")]
         )
         style.configure(
-            "TButton", font=("Malgun Gothic", 9), padding=(13, 9),
-            background="#EEF1F6", foreground="#344054",
+            "TButton", font=("Malgun Gothic", 10), padding=(15, 11),
+            background="#24324A", foreground="#E5EDF9",
             borderwidth=0, relief="flat", focusthickness=0
         )
         style.map(
             "TButton",
-            background=[("active", "#E3E8F0"), ("pressed", "#D8DFEA")],
+            background=[("active", "#30425F"), ("pressed", "#3A5275")],
             foreground=[("disabled", "#A6ABB1")]
         )
         style.configure(
-            "Accent.TButton", font=("Malgun Gothic", 9, "bold"),
-            padding=(16, 10), background=c["accent"],
+            "Accent.TButton", font=("Malgun Gothic", 10, "bold"),
+            padding=(18, 12), background=c["accent"],
             foreground="#FFFFFF", borderwidth=0, relief="flat",
             focusthickness=0
         )
@@ -153,6 +153,61 @@ class DigitalVaultApp:
             foreground=[("active", "#FFFFFF"), ("pressed", "#FFFFFF")]
         )
 
+    def _fade_in(self):
+        """화면이 바뀔 때 짧은 페이드 인 효과를 적용합니다."""
+        try:
+            self.root.attributes("-alpha", 0.0)
+        except tk.TclError:
+            return
+
+        def step(value=0.0):
+            value = min(1.0, value + 0.12)
+            try:
+                self.root.attributes("-alpha", value)
+            except tk.TclError:
+                return
+            if value < 1.0:
+                self.root.after(14, lambda: step(value))
+
+        self.root.after(10, step)
+
+    def _rounded_panel(self, parent, fill=None, padding=14, radius=20):
+        """캔버스 기반의 둥근 패널과 내부 콘텐츠 프레임을 만듭니다."""
+        fill = fill or self.colors["surface"]
+        canvas = tk.Canvas(
+            parent, bg=parent.cget("bg"), highlightthickness=0,
+            bd=0, relief="flat"
+        )
+        inner = tk.Frame(canvas, bg=fill)
+        window_id = canvas.create_window(
+            (padding, padding), window=inner, anchor="nw"
+        )
+
+        def redraw(event):
+            width = max(1, event.width)
+            height = max(1, event.height)
+            inset = padding
+            canvas.coords(window_id, inset, inset)
+            canvas.itemconfigure(
+                window_id, width=max(1, width - inset * 2),
+                height=max(1, height - inset * 2)
+            )
+            canvas.delete("rounded-background")
+            r = min(radius, max(6, min(width, height) // 4))
+            points = [
+                r, 1, width-r, 1, width-1, r, width-1, height-r,
+                width-r, height-1, r, height-1, 1, height-r, 1, r
+            ]
+            canvas.create_polygon(
+                points, smooth=True, splinesteps=24, fill=fill,
+                outline=self.colors["line"], width=1,
+                tags="rounded-background"
+            )
+            canvas.tag_lower("rounded-background", window_id)
+
+        canvas.bind("<Configure>", redraw)
+        return canvas, inner
+
     def _center(self, window, width=460, height=360):
         window.update_idletasks()
         x = (window.winfo_screenwidth() - width) // 2
@@ -165,11 +220,13 @@ class DigitalVaultApp:
         self.login_frame = tk.Frame(self.root, bg=c["canvas"])
         self.login_frame.pack(fill="both", expand=True)
 
-        card = tk.Frame(
-            self.login_frame, bg=c["surface"], padx=40, pady=36,
-            highlightthickness=1, highlightbackground=c["line"]
+        card_canvas, card = self._rounded_panel(
+            self.login_frame, fill=c["surface"], padding=34, radius=24
         )
-        card.place(relx=0.5, rely=0.5, anchor="center", width=490)
+        card_canvas.place(
+            relx=0.5, rely=0.5, anchor="center", width=490, height=470
+        )
+        card.configure(padx=6, pady=2)
 
         tk.Label(
             card, text="DigitalVault", bg=c["surface"], fg=c["text"],
@@ -337,6 +394,7 @@ class DigitalVaultApp:
         c = self.colors
         shell = tk.Frame(self.root, bg=c["canvas"])
         shell.pack(fill="both", expand=True)
+        self._fade_in()
 
         sidebar = ttk.Frame(shell, style="Sidebar.TFrame", width=228)
         sidebar.pack(side="left", fill="y")
@@ -703,11 +761,11 @@ class DigitalVaultApp:
 
     def _stat_card(self, parent, title, value, padx=(0, 14)):
         c = self.colors
-        card = tk.Frame(
-            parent, bg=c["surface"], padx=20, pady=16,
-            highlightthickness=1, highlightbackground=c["line"]
+        card_canvas, card = self._rounded_panel(
+            parent, fill=c["surface"], padding=18, radius=20
         )
-        card.pack(side="left", fill="x", expand=True, padx=padx)
+        card_canvas.pack(side="left", fill="x", expand=True, padx=padx)
+        card.configure(padx=2, pady=0)
         tk.Label(
             card, text=title, bg=c["surface"], fg=c["muted"],
             font=("Malgun Gothic", 9)

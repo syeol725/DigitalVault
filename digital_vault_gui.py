@@ -292,6 +292,7 @@ class DigitalVaultApp:
             bg=c["surface"], fg="#8993A3", font=("Malgun Gothic", 8)
         ).pack(anchor="w", pady=(18, 0))
         entry.focus_set()
+        self._fade_in()
 
     def _choose_folder(self):
         folder = filedialog.askdirectory(title="금고 폴더 선택",

@@ -489,11 +489,11 @@ class DigitalVaultApp:
             command=self._open_document
         ).pack(side="right")
 
-        table_card = tk.Frame(
-            content, bg=c["surface"], padx=14, pady=14,
-            highlightthickness=1, highlightbackground=c["line"]
+        table_canvas, table_card = self._rounded_panel(
+            content, fill=c["surface"], padding=14, radius=22
         )
-        table_card.pack(fill="both", expand=True)
+        table_canvas.pack(fill="both", expand=True)
+        table_card.configure(padx=0, pady=0)
         columns = ("name", "type", "size")
         self.tree = ttk.Treeview(
             table_card, columns=columns, show="headings",
@@ -519,7 +519,7 @@ class DigitalVaultApp:
     def _dialog_window(self, title, width=560, height=260):
         window = tk.Toplevel(self.root)
         window.title(title)
-        window.configure(bg="#F5F7FB")
+        window.configure(bg="#0B1220")
         window.transient(self.root)
         window.resizable(False, False)
 
@@ -559,10 +559,10 @@ class DigitalVaultApp:
         estimated_lines = max(1, estimated_lines)
         visible_lines = min(estimated_lines, max_lines)
 
-        frame = tk.Frame(parent, bg="#FFFFFF")
+        frame = tk.Frame(parent, bg="#151F32")
         text = tk.Text(
             frame, width=width_chars, height=visible_lines, wrap="word",
-            font=("Malgun Gothic", 9), bg="#FFFFFF", fg="#536176",
+            font=("Malgun Gothic", 9), bg="#151F32", fg="#536176",
             relief="flat", borderwidth=0, padx=0, pady=0,
             cursor="arrow", takefocus=False,
             spacing1=2, spacing3=2
@@ -594,13 +594,13 @@ class DigitalVaultApp:
         height = self._dialog_height(provisional_lines, line_height, 184)
         window = self._dialog_window(title, 560, height)
 
-        card = tk.Frame(window, bg="#FFFFFF", padx=28, pady=22)
+        card = tk.Frame(window, bg="#151F32", padx=28, pady=22)
         card.pack(fill="both", expand=True, padx=12, pady=12)
-        top = tk.Frame(card, bg="#FFFFFF")
+        top = tk.Frame(card, bg="#151F32")
         top.pack(side="top", fill="x")
         tk.Label(top, text=symbols[kind], bg=colors[kind], fg="#FFFFFF",
                  font=("Segoe UI", 13, "bold"), width=2, height=1).pack(side="left", padx=(0, 12))
-        tk.Label(top, text=title, bg="#FFFFFF", fg="#202938",
+        tk.Label(top, text=title, bg="#151F32", fg="#F2F6FC",
                  font=("Malgun Gothic", 13, "bold")).pack(side="left")
 
         button = ttk.Button(card, text="확인", style="Accent.TButton",
@@ -626,13 +626,13 @@ class DigitalVaultApp:
         height = self._dialog_height(provisional_lines, line_height, 178)
         window = self._dialog_window(title, 560, height)
 
-        card = tk.Frame(window, bg="#FFFFFF", padx=28, pady=22)
+        card = tk.Frame(window, bg="#151F32", padx=28, pady=22)
         card.pack(fill="both", expand=True, padx=12, pady=12)
-        tk.Label(card, text=title, bg="#FFFFFF", fg="#202938",
+        tk.Label(card, text=title, bg="#151F32", fg="#F2F6FC",
                  font=("Malgun Gothic", 13, "bold")).pack(side="top", anchor="w")
 
         # 버튼을 먼저 하단에 배치해 본문 길이와 관계없이 항상 보이도록 합니다.
-        actions = tk.Frame(card, bg="#FFFFFF")
+        actions = tk.Frame(card, bg="#151F32")
         actions.pack(side="bottom", fill="x", pady=(14, 0))
         ttk.Button(actions, text="취소", command=window.destroy).pack(side="right", padx=(8, 0))
         ttk.Button(actions, text="확인", style="Accent.TButton",
@@ -660,18 +660,18 @@ class DigitalVaultApp:
         height = self._dialog_height(provisional_lines, line_height, 222)
         window = self._dialog_window(title, 560, height)
 
-        card = tk.Frame(window, bg="#FFFFFF", padx=28, pady=22)
+        card = tk.Frame(window, bg="#151F32", padx=28, pady=22)
         card.pack(fill="both", expand=True, padx=12, pady=12)
-        tk.Label(card, text=title, bg="#FFFFFF", fg="#202938",
+        tk.Label(card, text=title, bg="#151F32", fg="#F2F6FC",
                  font=("Malgun Gothic", 13, "bold")).pack(side="top", anchor="w")
 
-        actions = tk.Frame(card, bg="#FFFFFF")
+        actions = tk.Frame(card, bg="#151F32")
         actions.pack(side="bottom", fill="x", pady=(14, 0))
         ttk.Button(actions, text="취소", command=window.destroy).pack(side="right", padx=(8, 0))
 
         value = tk.StringVar(value=initial or "")
         validation = tk.Label(
-            card, text="", bg="#FFFFFF", fg="#C0392B",
+            card, text="", bg="#151F32", fg="#C0392B",
             font=("Malgun Gothic", 8), anchor="w"
         )
 
@@ -689,13 +689,13 @@ class DigitalVaultApp:
         ttk.Button(actions, text="확인", style="Accent.TButton", command=submit).pack(side="right")
 
         input_entry_box = tk.Frame(
-            card, bg="#FFFFFF", highlightthickness=1,
+            card, bg="#151F32", highlightthickness=1,
             highlightbackground="#D8DEE8", highlightcolor="#315ECA"
         )
         input_entry_box.pack(side="bottom", fill="x", pady=(10, 0))
         entry = tk.Entry(input_entry_box, textvariable=value, show=show or "",
                          relief="flat", bd=0, highlightthickness=0,
-                         bg="#FFFFFF", fg="#202938", insertbackground="#202938",
+                         bg="#151F32", fg="#F2F6FC", insertbackground="#F2F6FC",
                          font=("Malgun Gothic", 10))
         entry.pack(fill="both", expand=True, padx=10, ipady=9)
 
@@ -715,7 +715,7 @@ class DigitalVaultApp:
         """도구 메뉴의 제목과 버튼 문구에 맞춰 창 크기를 조절합니다."""
         window = tk.Toplevel(self.root)
         window.title(title)
-        window.configure(bg="#F5F7FB")
+        window.configure(bg="#0B1220")
         window.transient(self.root)
         window.resizable(False, False)
 
@@ -732,10 +732,10 @@ class DigitalVaultApp:
         desired_height = 154 + len(actions) * 52
         height = min(desired_height, max(220, screen_h - 72))
 
-        body = tk.Frame(window, bg="#FFFFFF", padx=24, pady=22,
+        body = tk.Frame(window, bg="#151F32", padx=24, pady=22,
                         highlightthickness=1, highlightbackground="#E5EAF2")
         body.pack(fill="both", expand=True, padx=14, pady=14)
-        tk.Label(body, text=title, bg="#FFFFFF", fg="#202938",
+        tk.Label(body, text=title, bg="#151F32", fg="#F2F6FC",
                  font=title_font).pack(anchor="w", pady=(0, 16))
         for label, command in actions:
             ttk.Button(
@@ -1207,7 +1207,7 @@ class DigitalVaultApp:
     def _show_backup_preview(self, archive, password, preview):
         window = tk.Toplevel(self.root)
         window.title("백업 복원 미리보기")
-        window.configure(bg="#F5F7FB")
+        window.configure(bg="#0B1220")
         window.transient(self.root)
         screen_width = window.winfo_screenwidth()
         screen_height = window.winfo_screenheight()
@@ -1220,9 +1220,9 @@ class DigitalVaultApp:
         window.geometry(f"{window_width}x{window_height}")
         window.minsize(min(680, screen_width - 40), min(360, screen_height - 60))
 
-        card = tk.Frame(window, bg="#FFFFFF", padx=22, pady=18)
+        card = tk.Frame(window, bg="#151F32", padx=22, pady=18)
         card.pack(fill="both", expand=True, padx=14, pady=14)
-        tk.Label(card, text="백업 복원 미리보기", bg="#FFFFFF", fg="#202938",
+        tk.Label(card, text="백업 복원 미리보기", bg="#151F32", fg="#F2F6FC",
                  font=("Malgun Gothic", 16, "bold")).pack(anchor="w")
 
         duplicate_count = preview.get("duplicate_count", sum(
@@ -1233,12 +1233,12 @@ class DigitalVaultApp:
             f"이름 충돌 {preview['collision_count']}개  ·  백업 내 중복 {duplicate_count}개(복원 제외)\n"
             "이름이 겹치는 문서는 현재 금고의 문서를 유지하고, 백업 내부 중복 문서는 복원하지 않습니다."
         )
-        tk.Label(card, text=summary, bg="#FFFFFF", fg="#667085",
+        tk.Label(card, text=summary, bg="#151F32", fg="#9AAAC1",
                  font=("Malgun Gothic", 9), justify="left", wraplength=900
                  ).pack(anchor="w", pady=(8, 14))
 
         source_by_iid = {}
-        actions = tk.Frame(card, bg="#FFFFFF")
+        actions = tk.Frame(card, bg="#151F32")
         actions.pack(side="bottom", fill="x")
         ttk.Button(actions, text="취소", command=window.destroy).pack(
             side="right", padx=(8, 0)
@@ -1247,12 +1247,12 @@ class DigitalVaultApp:
             card,
             text="복원 적용을 누르면 신규 문서만 추가됩니다. 기존 금고와 이름이 겹치는 문서는 현재 문서를 유지하고, "
                  "백업 내부 중복 문서는 복원 대상에서 제외됩니다.",
-            bg="#FFFFFF", fg="#667085", font=("Malgun Gothic", 8),
+            bg="#151F32", fg="#9AAAC1", font=("Malgun Gothic", 8),
             wraplength=900, justify="left"
         )
         note.pack(side="bottom", anchor="w", pady=(12, 8))
 
-        table_frame = tk.Frame(card, bg="#FFFFFF")
+        table_frame = tk.Frame(card, bg="#151F32")
         table_frame.pack(fill="both", expand=True, padx=14)
         columns = ("name", "extension", "size", "state", "action")
         tree = ttk.Treeview(
@@ -1394,7 +1394,7 @@ class DigitalVaultApp:
         """DigitalVault 스타일의 요약 카드와 정렬 가능한 표를 표시합니다."""
         window = tk.Toplevel(self.root)
         window.title(title)
-        window.configure(bg="#F5F7FB")
+        window.configure(bg="#0B1220")
         window.transient(self.root)
         visible_rows = min(max(len(rows), 1), 15)
         # 내용에 필요한 높이만 확보해 표 아래의 불필요한 빈 공간을 줄입니다.
@@ -1402,26 +1402,26 @@ class DigitalVaultApp:
         window.geometry(f"940x{window_height}")
         window.minsize(720, 350)
 
-        header = tk.Frame(window, bg="#FFFFFF", padx=24, pady=18)
+        header = tk.Frame(window, bg="#151F32", padx=24, pady=18)
         header.pack(fill="x")
         tk.Label(
-            header, text=title, bg="#FFFFFF", fg="#202938",
+            header, text=title, bg="#151F32", fg="#F2F6FC",
             font=("Malgun Gothic", 16, "bold")
         ).pack(anchor="w")
         status_color = "#16834A" if status == "정상" or status == "분석 완료" else "#B7791F"
         tk.Label(
-            header, text=status, bg="#FFFFFF", fg=status_color,
+            header, text=status, bg="#151F32", fg=status_color,
             font=("Malgun Gothic", 10, "bold")
         ).pack(anchor="w", pady=(5, 0))
 
-        body = tk.Frame(window, bg="#F5F7FB", padx=20, pady=18)
+        body = tk.Frame(window, bg="#0B1220", padx=20, pady=18)
         body.pack(fill="both", expand=True)
         tk.Label(
-            body, text=description, bg="#F5F7FB", fg="#475467",
+            body, text=description, bg="#0B1220", fg="#B7C7DC",
             font=("Malgun Gothic", 9), justify="left", wraplength=850
         ).pack(anchor="w", pady=(0, 14))
 
-        metric_frame = tk.Frame(body, bg="#F5F7FB")
+        metric_frame = tk.Frame(body, bg="#0B1220")
         metric_frame.pack(fill="x", pady=(0, 16))
 
         # 카드 사이 간격은 8px, 바깥쪽 여백은 0px로 유지합니다.
@@ -1441,41 +1441,44 @@ class DigitalVaultApp:
 
         for index, (label, value) in enumerate(metrics):
             if ai_metrics:
-                card = tk.Frame(
-                    metric_frame, bg="#FFFFFF", padx=15, pady=12,
-                    highlightthickness=1, highlightbackground="#E4E7EC",
+                card_canvas, card = self._rounded_panel(
+                    metric_frame, fill="#151F32", padding=14, radius=18
                 )
-                card.grid(row=0, column=index * 2, sticky="nsew")
+                card_canvas.grid(row=0, column=index * 2, sticky="nsew")
+                card.configure(padx=1, pady=0)
             else:
-                cell = tk.Frame(metric_frame, bg="#F5F7FB")
+                cell = tk.Frame(metric_frame, bg="#0B1220")
                 cell.grid(row=0, column=index, sticky="nsew", padx=4)
-                card = tk.Frame(
-                    cell, bg="#FFFFFF", padx=15, pady=12,
-                    highlightthickness=1, highlightbackground="#E4E7EC",
+                card_canvas, card = self._rounded_panel(
+                    cell, fill="#151F32", padding=14, radius=18
                 )
-                card.pack(fill="both", expand=True)
+                card_canvas.pack(fill="both", expand=True)
+                card.configure(padx=1, pady=0)
             tk.Label(
-                card, text=label, bg="#FFFFFF", fg="#667085",
+                card, text=label, bg="#151F32", fg="#9AAAC1",
                 font=("Malgun Gothic", 8),
             ).pack(anchor="w")
             tk.Label(
-                card, text=value, bg="#FFFFFF", fg="#202938",
+                card, text=value, bg="#151F32", fg="#F2F6FC",
                 font=("Segoe UI", 17, "bold"),
             ).pack(anchor="w", pady=(4, 0))
 
-        table_card = tk.Frame(body, bg="#FFFFFF", padx=10, pady=10)
-        table_card.pack(fill="both", expand=True)
+        table_canvas, table_card = self._rounded_panel(
+            body, fill="#151F32", padding=12, radius=22
+        )
+        table_canvas.pack(fill="both", expand=True)
+        table_card.configure(padx=0, pady=0)
         style = ttk.Style(window)
         style.configure(
             "Report.Treeview", rowheight=31, font=("Malgun Gothic", 9),
-            background="#FFFFFF", fieldbackground="#FFFFFF", foreground="#344054"
+            background="#151F32", fieldbackground="#151F32", foreground="#D8E4F5"
         )
         style.configure(
             "Report.Treeview.Heading", font=("Malgun Gothic", 9, "bold"),
-            background="#F2F4F7", foreground="#344054", relief="flat"
+            background="#1C2940", foreground="#D8E4F5", relief="flat"
         )
-        style.map("Report.Treeview", background=[("selected", "#E8F0FE")],
-                  foreground=[("selected", "#202938")])
+        style.map("Report.Treeview", background=[("selected", "#203B67")],
+                  foreground=[("selected", "#F2F6FC")])
         table = ttk.Treeview(
             table_card, columns=columns, show="headings",
             style="Report.Treeview", height=visible_rows
@@ -1510,9 +1513,9 @@ class DigitalVaultApp:
         if not rows:
             tk.Label(
                 table_card, text="표시할 기록이 없습니다.",
-                bg="#FFFFFF", fg="#667085", font=("Malgun Gothic", 9)
+                bg="#151F32", fg="#9AAAC1", font=("Malgun Gothic", 9)
             ).place(relx=0.5, rely=0.5, anchor="center")
-        footer = tk.Frame(body, bg="#F5F7FB")
+        footer = tk.Frame(body, bg="#0B1220")
         footer.pack(fill="x", pady=(12, 0))
         ttk.Button(footer, text="닫기", command=window.destroy).pack(side="right")
 
@@ -1535,18 +1538,18 @@ class DigitalVaultApp:
     def _text_window(self, title, text):
         window = tk.Toplevel(self.root)
         window.title(title)
-        window.configure(bg="#F5F7FB")
+        window.configure(bg="#0B1220")
         window.transient(self.root)
         window.geometry("800x560")
         window.minsize(620, 400)
-        header = tk.Frame(window, bg="#FFFFFF", padx=22, pady=16)
+        header = tk.Frame(window, bg="#151F32", padx=22, pady=16)
         header.pack(fill="x")
-        tk.Label(header, text=title, bg="#FFFFFF", fg="#202938",
+        tk.Label(header, text=title, bg="#151F32", fg="#F2F6FC",
                  font=("Malgun Gothic", 15, "bold")).pack(anchor="w")
-        frame = tk.Frame(window, bg="#F5F7FB", padx=16, pady=16)
+        frame = tk.Frame(window, bg="#0B1220", padx=16, pady=16)
         frame.pack(fill="both", expand=True)
         widget = tk.Text(frame, wrap="word", font=("Consolas", 10),
-                         bg="#FFFFFF", fg="#344054", insertbackground="#344054",
+                         bg="#151F32", fg="#D8E4F5", insertbackground="#D8E4F5",
                          relief="flat", padx=14, pady=14, spacing1=3)
         widget.pack(side="left", fill="both", expand=True)
         scroll = ttk.Scrollbar(frame, command=widget.yview)

@@ -1,6 +1,6 @@
 """DigitalVault desktop GUI (Tkinter)."""
 import contextlib
-from datetime import datetime
+from datetime import datetime, timezone
 import io
 import json
 import os
@@ -406,8 +406,12 @@ class DigitalVaultApp:
 
         stats = tk.Frame(content, bg=c["canvas"])
         stats.pack(fill="x", pady=(0, 22))
-        self.count_label = self._stat_card(stats, "저장된 문서", "0 files")
-        self.size_label = self._stat_card(stats, "암호화 용량", "0 B")
+        self.count_label = self._stat_card(
+            stats, "저장된 문서", "0 files", padx=(0, 7)
+        )
+        self.size_label = self._stat_card(
+            stats, "암호화 용량", "0 B", padx=(7, 0)
+        )
 
         toolbar = tk.Frame(content, bg=c["canvas"])
         toolbar.pack(fill="x", pady=(0, 12))
@@ -697,13 +701,13 @@ class DigitalVaultApp:
         window.grab_set()
 
 
-    def _stat_card(self, parent, title, value):
+    def _stat_card(self, parent, title, value, padx=(0, 14)):
         c = self.colors
         card = tk.Frame(
             parent, bg=c["surface"], padx=20, pady=16,
             highlightthickness=1, highlightbackground=c["line"]
         )
-        card.pack(side="left", fill="x", expand=True, padx=(0, 14))
+        card.pack(side="left", fill="x", expand=True, padx=padx)
         tk.Label(
             card, text=title, bg=c["surface"], fg=c["muted"],
             font=("Malgun Gothic", 9)
@@ -937,6 +941,7 @@ class DigitalVaultApp:
             ("마스터 키 재발급", self._rotate_key),
             ("복구 키 재발급", self._issue_recovery),
             ("보안 기록", self._show_log),
+            ("AI 이상 접근 분석", self._analyze_ai_security),
             ("보안 기록 CSV 내보내기", self._export_security_log),
         ])
 
@@ -1000,10 +1005,98 @@ class DigitalVaultApp:
             self._show_message("error", "재발급 실패", str(error), parent=self.root)
 
     def _show_log(self):
-        output = io.StringIO()
-        with contextlib.redirect_stdout(output):
-            self.vault.show_security_log()
-        self._text_window("보안 기록", output.getvalue())
+        try:
+            records, errors, legacy = self.vault._decode_audit_log()
+            rows = []
+            error_numbers = {number for number, _error in errors}
+            valid_records = iter(records)
+            for number in range(1, len(records) + len(errors) + 1):
+                if number in error_numbers:
+                    rows.append((str(number), "-", "읽기 또는 연결 검증 실패", "오류"))
+                    continue
+                record = next(valid_records)
+                rows.append((
+                    str(number), record.get("time", ""),
+                    self._event_label(record.get("event", "")), "정상"
+                ))
+            if errors:
+                status = "확인 필요"
+                detail = f"보안 기록 {len(errors)}건에서 검증 오류가 발견되었습니다."
+            elif legacy:
+                status = "부분 검증"
+                detail = "구형 기록은 암호 인증만 확인했습니다. 신규 기록부터 연결 검증이 적용됩니다."
+            else:
+                status = "정상"
+                detail = "보안 기록의 암호 인증 및 연결 무결성 검증을 통과했습니다."
+            self._report_window(
+                "보안 기록", status, detail,
+                [("전체 기록", str(len(records) + len(errors))),
+                 ("정상 기록", str(len(records))), ("오류 기록", str(len(errors)))],
+                ("번호", "발생 시각 (UTC)", "이벤트", "상태"), rows,
+            )
+        except Exception as error:
+            self._show_message("error", "보안 기록 조회 실패", str(error), parent=self.root)
+
+    @staticmethod
+    def _event_label(event):
+        labels = {
+            "login_success": "로그인 성공",
+            "document_added": "문서 추가",
+            "document_opened": "문서 열기",
+            "document_deleted": "문서 삭제",
+            "document_renamed": "문서 이름 변경",
+            "password_changed": "비밀번호 변경",
+            "master_key_rotated": "마스터 키 재발급",
+            "recovery_key_issued": "복구 키 발급",
+            "backup_created": "백업 생성",
+            "backup_restored": "백업 복원",
+        }
+        return labels.get(str(event), str(event))
+
+    def _analyze_ai_security(self):
+        """로컬 AI 분석 결과를 표 형태의 전용 UI로 표시합니다."""
+        try:
+            from ai_security import analyze_security_events
+            records, errors, _legacy = self.vault._decode_audit_log()
+            if errors:
+                self._show_message(
+                    "warning", "AI 분석 중단",
+                    "보안 기록 검증에 실패했습니다. 먼저 보안 기록을 확인하세요.",
+                    parent=self.root,
+                )
+                return
+            report = analyze_security_events(records)
+            rows = [
+                (self._format_ai_event_time(item["time"]),
+                 self._event_label(item["event"]),
+                 f'{item["score"]:.4f}', "이상 패턴 후보")
+                for item in report.get("anomalies", [])
+            ]
+            self._report_window(
+                "AI 이상 접근 분석",
+                "분석 대기" if report["status"] == "insufficient_data" else "분석 완료",
+                report["message"] + (
+                    "  AI 결과는 공격 확정 판정이 아닌 참고용 이상 패턴 후보입니다."
+                    if report["status"] == "analyzed" else ""
+                ),
+                [("분석 기록", str(report["event_count"])),
+                 ("이상 패턴 후보", str(report.get("anomaly_count", 0))),
+                 ("분석 모델", "Isolation Forest")],
+                ("발생 시각 (UTC)", "이벤트", "이상 점수", "판정"), rows,
+            )
+        except Exception as error:
+            self._show_message("error", "AI 분석 실패", str(error), parent=self.root)
+
+    @staticmethod
+    def _format_ai_event_time(value):
+        """ISO 형식의 기록 시각을 사람이 읽기 쉬운 UTC 표기로 바꿉니다."""
+        try:
+            timestamp = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+            if timestamp.tzinfo is not None:
+                timestamp = timestamp.astimezone(timezone.utc)
+            return timestamp.strftime("%Y. %m. %d. %H:%M:%S")
+        except (TypeError, ValueError):
+            return str(value)
 
     def _export_security_log(self):
         destination = filedialog.asksaveasfilename(
@@ -1205,16 +1298,164 @@ class DigitalVaultApp:
     def _integrity_check(self):
         try:
             result, output = self._capture(self.vault.integrity_check)
-            if result:
-                summary = "[검사 완료] 모든 문서의 무결성 검사가 정상적으로 완료되었습니다."
-            else:
-                summary = "[확인 필요] 일부 항목에서 문제가 발견되었습니다."
-            report = f"{summary}\n\n{output or '검사 결과가 없습니다.'}"
+            rows = []
+            for line in output.splitlines():
+                line = line.strip()
+                if line.startswith("[정상] "):
+                    rows.append(("-", line[5:], "정상", "인증 통과"))
+                elif line.startswith("[확인 필요] "):
+                    rows.append(("-", line[7:], "확인 필요", "복호화 또는 인증 실패"))
+                elif line.startswith("[오류] "):
+                    rows.append(("-", "금고 메타데이터 / 인덱스", "오류", line[5:]))
+            summary = (
+                "모든 문서의 암호 인증 검사를 통과했습니다."
+                if result else "일부 항목을 확인해야 합니다. 아래 상세 결과를 확인하세요."
+            )
+            total = sum(1 for row in rows if row[2] == "정상") + sum(
+                1 for row in rows if row[2] != "정상"
+            )
+            failed = sum(1 for row in rows if row[2] != "정상")
+            self._report_window(
+                "무결성 검사",
+                "정상" if result else "확인 필요",
+                summary,
+                [("검사 항목", str(total)), ("정상", str(total - failed)),
+                 ("확인 필요", str(failed))],
+                ("번호", "검사 대상", "상태", "검사 결과"), rows,
+            )
         except Exception as error:
-            report = f"[검사 실패] 무결성 검사를 완료하지 못했습니다.\n\n{error}"
+            self._report_window(
+                "무결성 검사", "검사 실패",
+                "검사를 완료하지 못했습니다: " + str(error),
+                [("상태", "실패")],
+                ("번호", "검사 대상", "상태", "검사 결과"), [],
+            )
 
-        # 결과 창 하나에 상태와 상세 내역을 함께 표시해 별도 안내창이 중복으로 뜨지 않게 합니다.
-        self._text_window("무결성 검사 결과", report)
+    def _report_window(self, title, status, description, metrics, columns, rows):
+        """DigitalVault 스타일의 요약 카드와 정렬 가능한 표를 표시합니다."""
+        window = tk.Toplevel(self.root)
+        window.title(title)
+        window.configure(bg="#F5F7FB")
+        window.transient(self.root)
+        visible_rows = min(max(len(rows), 1), 15)
+        # 내용에 필요한 높이만 확보해 표 아래의 불필요한 빈 공간을 줄입니다.
+        window_height = min(850, max(350, 250 + visible_rows * 31))
+        window.geometry(f"940x{window_height}")
+        window.minsize(720, 350)
+
+        header = tk.Frame(window, bg="#FFFFFF", padx=24, pady=18)
+        header.pack(fill="x")
+        tk.Label(
+            header, text=title, bg="#FFFFFF", fg="#202938",
+            font=("Malgun Gothic", 16, "bold")
+        ).pack(anchor="w")
+        status_color = "#16834A" if status == "정상" or status == "분석 완료" else "#B7791F"
+        tk.Label(
+            header, text=status, bg="#FFFFFF", fg=status_color,
+            font=("Malgun Gothic", 10, "bold")
+        ).pack(anchor="w", pady=(5, 0))
+
+        body = tk.Frame(window, bg="#F5F7FB", padx=20, pady=18)
+        body.pack(fill="both", expand=True)
+        tk.Label(
+            body, text=description, bg="#F5F7FB", fg="#475467",
+            font=("Malgun Gothic", 9), justify="left", wraplength=850
+        ).pack(anchor="w", pady=(0, 14))
+
+        metric_frame = tk.Frame(body, bg="#F5F7FB")
+        metric_frame.pack(fill="x", pady=(0, 16))
+
+        # 카드 사이 간격은 8px, 바깥쪽 여백은 0px로 유지합니다.
+        # AI 분석은 앞의 두 카드를 같은 폭으로 두고 모델 카드는 처음 디자인처럼 넓게 확보합니다.
+        ai_metrics = title == "AI 이상 접근 분석" and len(metrics) == 3
+        if ai_metrics:
+            # 카드 자체의 너비를 100 : 100 : 135로 맞추고, 별도 열로 카드 사이 간격 8px를 확보합니다.
+            for column, weight in ((0, 100), (2, 100), (4, 135)):
+                metric_frame.grid_columnconfigure(
+                    column, weight=weight, uniform="ai_metric"
+                )
+            metric_frame.grid_columnconfigure(1, weight=0, minsize=8)
+            metric_frame.grid_columnconfigure(3, weight=0, minsize=8)
+        else:
+            for index in range(len(metrics)):
+                metric_frame.grid_columnconfigure(index, weight=1, uniform="metric")
+
+        for index, (label, value) in enumerate(metrics):
+            if ai_metrics:
+                card = tk.Frame(
+                    metric_frame, bg="#FFFFFF", padx=15, pady=12,
+                    highlightthickness=1, highlightbackground="#E4E7EC",
+                )
+                card.grid(row=0, column=index * 2, sticky="nsew")
+            else:
+                cell = tk.Frame(metric_frame, bg="#F5F7FB")
+                cell.grid(row=0, column=index, sticky="nsew", padx=4)
+                card = tk.Frame(
+                    cell, bg="#FFFFFF", padx=15, pady=12,
+                    highlightthickness=1, highlightbackground="#E4E7EC",
+                )
+                card.pack(fill="both", expand=True)
+            tk.Label(
+                card, text=label, bg="#FFFFFF", fg="#667085",
+                font=("Malgun Gothic", 8),
+            ).pack(anchor="w")
+            tk.Label(
+                card, text=value, bg="#FFFFFF", fg="#202938",
+                font=("Segoe UI", 17, "bold"),
+            ).pack(anchor="w", pady=(4, 0))
+
+        table_card = tk.Frame(body, bg="#FFFFFF", padx=10, pady=10)
+        table_card.pack(fill="both", expand=True)
+        style = ttk.Style(window)
+        style.configure(
+            "Report.Treeview", rowheight=31, font=("Malgun Gothic", 9),
+            background="#FFFFFF", fieldbackground="#FFFFFF", foreground="#344054"
+        )
+        style.configure(
+            "Report.Treeview.Heading", font=("Malgun Gothic", 9, "bold"),
+            background="#F2F4F7", foreground="#344054", relief="flat"
+        )
+        style.map("Report.Treeview", background=[("selected", "#E8F0FE")],
+                  foreground=[("selected", "#202938")])
+        table = ttk.Treeview(
+            table_card, columns=columns, show="headings",
+            style="Report.Treeview", height=visible_rows
+        )
+        ai_report = title == "AI 이상 접근 분석"
+        # AI 분석 표는 이벤트 열을 조금 줄이고 판정 열을 조금 넓힙니다.
+        widths = [70, 295, 150, 225] if ai_report else [70, 270, 150, 180]
+        for index, column in enumerate(columns):
+            # 무결성 검사의 검사 대상(파일명)과 AI 분석의 발생 시각은 왼쪽 정렬합니다.
+            # 그 외 모든 열은 헤더와 데이터를 중앙 정렬합니다.
+            alignment = (
+                "w" if (title == "무결성 검사" and index == 1)
+                or (ai_report and index == 0) else "center"
+            )
+            table.heading(column, text=column, anchor=alignment)
+            table.column(
+                column, width=widths[index] if index < len(widths) else 150,
+                minwidth=220 if ai_report and index == 0 else 70,
+                anchor=alignment, stretch=True
+            )
+        for row in rows:
+            table.insert("", "end", values=row)
+        table.tag_configure("error", foreground="#B42318")
+        table.tag_configure("warning", foreground="#B7791F")
+        for item_id, row in zip(table.get_children(), rows):
+            if any(str(value) in ("오류", "확인 필요", "이상 패턴 후보") for value in row):
+                table.item(item_id, tags=("warning",))
+        scroll = ttk.Scrollbar(table_card, orient="vertical", command=table.yview)
+        table.configure(yscrollcommand=scroll.set)
+        table.pack(side="left", fill="both", expand=True)
+        scroll.pack(side="right", fill="y")
+        if not rows:
+            tk.Label(
+                table_card, text="표시할 기록이 없습니다.",
+                bg="#FFFFFF", fg="#667085", font=("Malgun Gothic", 9)
+            ).place(relx=0.5, rely=0.5, anchor="center")
+        footer = tk.Frame(body, bg="#F5F7FB")
+        footer.pack(fill="x", pady=(12, 0))
+        ttk.Button(footer, text="닫기", command=window.destroy).pack(side="right")
 
     def _vault_info(self):
         total = sum((self.vault.docs / (key + ".bin")).stat().st_size
